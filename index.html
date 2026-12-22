@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Empório do Grão - Temperos &amp; Afins</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #1f140d;
+      --bg-wood: #2e1d12;
+      --bg-cream: #f8f3e8;
+      --bg-card: #fffdf8;
+      --gold: #d49b38;
+      --gold-light: #e7bc6a;
+      --olive: #4a6332;
+      --olive-dark: #354723;
+      --text-dark: #2c1e14;
+      --text-muted: #6e5a4a;
+      --border: #e5d8c0;
+      --shadow: 0 6px 20px rgba(31, 20, 13, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      line-height: 1.5;
+      padding-bottom: 90px;
+    }
+
+    /* Header / Hero */
+    header {
+      background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-wood) 100%);
+      color: #fff;
+      padding: 2.5rem 1.25rem;
+      text-align: center;
+      border-bottom: 4px solid var(--gold);
+      position: relative;
+    }
+
+    header h1 {
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      color: var(--gold-light);
+      letter-spacing: 0.5px;
+      margin-bottom: 0.35rem;
+    }
+
+    header p.subtitle {
+      font-size: 1.05rem;
+      color: #e8dcc8;
+      max-width: 600px;
+      margin: 0 auto 1.25rem;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .badge {
+      background: rgba(212, 155, 56, 0.16);
+      border: 1px solid rgba(212, 155, 56, 0.45);
+      color: #f6e7c8;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 1.75rem 1rem;
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    /* Controls (Search & Categories) */
+    .controls {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.98rem;
+      outline: none;
+      margin-bottom: 0.9rem;
+      transition: border-color 0.2s;
+    }
+
+    .search-box:focus {
+      border-color: var(--olive);
+    }
+
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .cat-btn {
+      background: #efe6d5;
+      color: var(--text-dark);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .cat-btn:hover {
+      background: #e5d8c0;
+    }
+
+    .cat-btn.active {
+      background: var(--olive);
+      color: #fff;
+      border-color: var(--olive-dark);
+    }
+
+    .results-info {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+      font-weight: 500;
+    }
+
+    /* Product Grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+
+    .product-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+
+    .product-cat {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--olive);
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .product-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 0.35rem;
+    }
+
+    .product-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.85rem;
+    }
+
+    .product-price {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--bg-wood);
+    }
+
+    .product-unit {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: #f2e9d8;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .btn-add {
+      width: 100%;
+      background: var(--olive);
+      color: #fff;
+      border: none;
+      padding: 0.6rem;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-add:hover {
+      background: var(--olive-dark);
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: #f2e9d8;
+      border-radius: 9px;
+      padding: 0.25rem;
+      border: 1px solid var(--border);
+    }
+
+    .qty-btn {
+      background: var(--olive);
+      color: #fff;
+      border: none;
+      width: 32px;
+      height: 30px;
+      border-radius: 7px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:hover {
+      background: var(--olive-dark);
+    }
+
+    .qty-value {
+      font-weight: 800;
+      font-size: 0.95rem;
+      min-width: 28px;
+      text-align: center;
+    }
+
+    /* Cart Panel (Desktop Sticky) */
+    .cart-panel {
+      background: var(--bg-card);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 2.5rem);
+      overflow: hidden;
+    }
+
+    .cart-header {
+      background: var(--bg-dark);
+      color: var(--gold-light);
+      padding: 1rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cart-header h2 {
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: 1px solid rgba(231, 188, 106, 0.5);
+      color: #f6e7c8;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .btn-clear:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .cart-items {
+      padding: 1rem 1.2rem;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 180px;
+    }
+
+    .cart-empty {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 2rem 1rem;
+      font-size: 0.95rem;
+    }
+
+    .cart-item {
+      border-bottom: 1px solid var(--border);
+      padding: 0.7rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+
+    .cart-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .cart-item-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .cart-item-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .cart-item-subtotal {
+      font-weight: 800;
+      color: var(--bg-wood);
+      white-space: nowrap;
+      font-size: 0.95rem;
+    }
+
+    .cart-item-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.2rem;
+    }
+
+    .mini-qty {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .mini-qty button {
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--border);
+      background: #f2e9d8;
+      border-radius: 5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-remove {
+      background: transparent;
+      border: none;
+      color: #a93226;
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .cart-footer {
+      background: #f2e9d8;
+      padding: 1rem 1.2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 0.35rem;
+      color: var(--text-muted);
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--bg-dark);
+      margin: 0.6rem 0 0.9rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .customer-field {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 0.65rem;
+      background: #fffdf8;
+      outline: none;
+    }
+
+    .customer-field:focus {
+      border-color: var(--olive);
+    }
+
+    .btn-whatsapp {
+      width: 100%;
+      background: #25d366;
+      color: #0b3d1e;
+      border: none;
+      padding: 0.8rem;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: filter 0.2s;
+      margin-bottom: 0.45rem;
+    }
+
+    .btn-whatsapp:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn-whatsapp:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-pdf-only {
+      width: 100%;
+      background: transparent;
+      color: var(--bg-wood);
+      border: 1.5px solid var(--border);
+      padding: 0.5rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-pdf-only:hover {
+      background: #e5d8c0;
+    }
+
+    .btn-pdf-only:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .whatsapp-note {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 0.45rem;
+      line-height: 1.3;
+    }
+
+    /* Mobile Floating Cart Button & Drawer */
+    .mobile-cart-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-dark);
+      color: #fff;
+      padding: 0.85rem 1.15rem;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.25);
+      z-index: 999;
+      border-top: 2px solid var(--gold);
+    }
+
+    .mobile-cart-bar button {
+      background: var(--gold);
+      color: var(--bg-dark);
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .close-mobile-cart {
+      display: none;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 1.4rem;
+      cursor: pointer;
+      margin-left: 0.5rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-dark);
+      color: var(--gold-light);
+      padding: 0.75rem 1.35rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 2000;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-cart-bar {
+        display: flex;
+      }
+
+      .cart-panel {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: 100%;
+        max-width: 400px;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+        z-index: 1500;
+        transition: right 0.28s ease;
+      }
+
+      .cart-panel.open {
+        right: 0;
+      }
+
+      .close-mobile-cart {
+        display: inline-block;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Empório do Grão</h1>
+    <p class="subtitle">Temperos &amp; Afins — Sabores que transformam receitas! Escolha seus produtos, defina as quantidades e feche seu pedido em PDF direto no WhatsApp.</p>
+    <div class="badges">
+      <span class="badge">✓ Produtos Selecionados</span>
+      <span class="badge">✓ Moagem na Hora</span>
+      <span class="badge">✓ 100% Natural</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Catálogo -->
+    <section>
+      <div class="controls">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-box"
+          placeholder="Buscar produto (ex: Chimichurri, Páprica, Mel, Canela...)"
+        />
+        <div class="categories" id="categoryButtons"></div>
+      </div>
+
+      <div class="results-info" id="resultsInfo">Carregando produtos...</div>
+      <div class="products-grid" id="productsGrid"></div>
+    </section>
+
+    <!-- Carrinho -->
+    <aside class="cart-panel" id="cartPanel">
+      <div class="cart-header">
+        <h2>Seu Carrinho <span id="cartCountBadge">(0)</span></h2>
+        <div style="display:flex;align-items:center;">
+          <button class="btn-clear" id="clearCartBtn">Limpar</button>
+          <button class="close-mobile-cart" id="closeMobileCartBtn" aria-label="Fechar carrinho">✕</button>
+        </div>
+      </div>
+
+      <div class="cart-items" id="cartItems"></div>
+
+      <div class="cart-footer">
+        <div class="summary-row">
+          <span>Itens selecionados:</span>
+          <strong id="summaryQty">0 un.</strong>
+        </div>
+        <div class="summary-row">
+          <span>Peso / Volume total:</span>
+          <strong id="summaryMeasure">0g</strong>
+        </div>
+        <div class="summary-total">
+          <span>Total:</span>
+          <span id="summaryTotal">R$ 0,00</span>
+        </div>
+
+        <input
+          type="text"
+          id="customerName"
+          class="customer-field"
+          placeholder="Seu nome (opcional, sai no PDF)"
+        />
+
+        <button class="btn-whatsapp" id="sendOrderBtn" disabled>
+          Gerar PDF e Enviar no WhatsApp
+        </button>
+        <button class="btn-pdf-only" id="downloadPdfBtn" disabled>
+          Apenas baixar PDF do pedido
+        </button>
+        <div class="whatsapp-note">
+          WhatsApp da loja: <strong>+55 98 98156-2824</strong><br />
+          O PDF é gerado/baixado e a conversa abre pronta para anexá-lo.
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Barra fixa mobile -->
+  <div class="mobile-cart-bar">
+    <div>
+      <div style="font-size:0.78rem;color:#e8dcc8;" id="mobileCountText">0 itens no carrinho</div>
+      <div style="font-size:1.1rem;font-weight:800;color:#e7bc6a;" id="mobileTotalText">R$ 0,00</div>
+    </div>
+    <button id="openMobileCartBtn">Ver Carrinho</button>
+  </div>
+
+  <div class="toast" id="toast">PDF gerado!</div>
+
+  <script>
+    const WHATSAPP_NUMBER = "5598981562824";
+
+    const PRODUCTS = [
+      // Planilha 1 (24 itens)
+      { id: 1, name: "Ana Maria", unit: "100g", price: 4.99, category: "Temperos & Mixes" },
+      { id: 2, name: "Edu Guedes", unit: "100g", price: 5.50, category: "Temperos & Mixes" },
+      { id: 3, name: "Chimichurri sem Pimenta", unit: "100g", price: 5.60, category: "Temperos & Mixes" },
+      { id: 4, name: "Chimichurri Defumado", unit: "100g", price: 5.80, category: "Temperos & Mixes" },
+      { id: 5, name: "Chimichurri c/ Pimenta", unit: "100g", price: 5.50, category: "Temperos & Mixes" },
+      { id: 6, name: "Tem. Pega Marido", unit: "100g", price: 6.00, category: "Temperos & Mixes" },
+      { id: 7, name: "Lemon Pepper", unit: "100g", price: 4.99, category: "Temperos & Mixes" },
+      { id: 8, name: "Tempero Gaúcho", unit: "100g", price: 4.50, category: "Temperos & Mixes" },
+      { id: 9, name: "Tempera Tudo", unit: "100g", price: 4.50, category: "Temperos & Mixes" },
+      { id: 10, name: "Te. Bife a Cebolado", unit: "100g", price: 3.00, category: "Temperos & Mixes" },
+      { id: 11, name: "Tem. do Chef c/ Páprica", unit: "100g", price: 4.50, category: "Temperos & Mixes" },
+      { id: 12, name: "Vinagrete", unit: "100g", price: 4.50, category: "Temperos & Mixes" },
+      { id: 13, name: "Cebola Granulada", unit: "100g", price: 5.00, category: "Ervas & Especiarias" },
+      { id: 14, name: "Cebola Flocada", unit: "100g", price: 4.50, category: "Ervas & Especiarias" },
+      { id: 15, name: "Orégano Turco", unit: "100g", price: 4.90, category: "Ervas & Especiarias" },
+      { id: 16, name: "Manjericão", unit: "100g", price: 4.00, category: "Ervas & Especiarias" },
+      { id: 17, name: "Salsinha Desidratada", unit: "100g", price: 4.50, category: "Ervas & Especiarias" },
+      { id: 18, name: "Louro em Folha", unit: "100g", price: 6.00, category: "Ervas & Especiarias" },
+      { id: 19, name: "Salsinha c/ Bacon", unit: "100g", price: 4.80, category: "Temperos & Mixes" },
+      { id: 20, name: "Páprica Defumada", unit: "100g", price: 4.50, category: "Ervas & Especiarias" },
+      { id: 21, name: "Páprica Picante", unit: "100g", price: 4.00, category: "Ervas & Especiarias" },
+      { id: 22, name: "Páprica Doce", unit: "100g", price: 4.00, category: "Ervas & Especiarias" },
+      { id: 23, name: "Fumaça em Pó", unit: "100g", price: 4.50, category: "Temperos & Mixes" },
+      { id: 24, name: "Pimenta do Reino Preta", unit: "100g", price: 6.00, category: "Ervas & Especiarias" },
+
+      // Planilha 2 (23 itens)
+      { id: 25, name: "Pimenta Calabresa", unit: "100g", price: 4.50, category: "Ervas & Especiarias" },
+      { id: 26, name: "Tempero Misto", unit: "100g", price: 4.50, category: "Temperos & Mixes" },
+      { id: 27, name: "Açafrão", unit: "100g", price: 3.00, category: "Ervas & Especiarias" },
+      { id: 28, name: "Canela em Pó", unit: "100g", price: 5.00, category: "Ervas & Especiarias" },
+      { id: 29, name: "Canela em Corte", unit: "100g", price: 9.50, category: "Ervas & Especiarias" },
+      { id: 30, name: "Cravo da Índia", unit: "100g", price: 9.00, category: "Ervas & Especiarias" },
+      { id: 31, name: "Erva Doce", unit: "100g", price: 5.50, category: "Ervas & Especiarias" },
+      { id: 32, name: "Gengibre em Pó", unit: "100g", price: 3.00, category: "Ervas & Especiarias" },
+      { id: 33, name: "Bicarbonato de Sódio", unit: "100g", price: 2.00, category: "Grãos & Naturais" },
+      { id: 34, name: "Grão de Bico", unit: "100g", price: 2.40, category: "Grãos & Naturais" },
+      { id: 35, name: "Chia Premium", unit: "100g", price: 5.20, category: "Grãos & Naturais" },
+      { id: 36, name: "Hibisco em Flor", unit: "100g", price: 5.00, category: "Grãos & Naturais" },
+      { id: 37, name: "Granola Zero Açúcar", unit: "100g", price: 4.99, category: "Granola & Farinhas" },
+      { id: 38, name: "Granola Pop Mix", unit: "100g", price: 4.50, category: "Granola & Farinhas" },
+      { id: 39, name: "Granola Néctar de Maçã", unit: "100g", price: 5.20, category: "Granola & Farinhas" },
+      { id: 40, name: "Farinha de Beterraba", unit: "100g", price: 5.50, category: "Granola & Farinhas" },
+      { id: 41, name: "Gergelim Preto Black", unit: "100g", price: 5.50, category: "Grãos & Naturais" },
+      { id: 42, name: "Alho Frito", unit: "100g", price: 4.50, category: "Temperos & Mixes" },
+      { id: 43, name: "Corante Caseiro", unit: "100g", price: 2.00, category: "Temperos & Mixes" },
+      { id: 44, name: "Mel Africana", unit: "200ml", price: 15.00, category: "Méis" },
+      { id: 45, name: "Mel Africana", unit: "500ml", price: 37.50, category: "Méis" },
+      { id: 46, name: "Mel Africana", unit: "1L", price: 75.00, category: "Méis" },
+      { id: 47, name: "Mel Tiúba", unit: "1L", price: 120.00, category: "Méis" }
+    ];
+
+    const CATEGORIES = [
+      "Todos",
+      "Temperos & Mixes",
+      "Ervas & Especiarias",
+      "Grãos & Naturais",
+      "Granola & Farinhas",
+      "Méis"
+    ];
+
+    let activeCategory = "Todos";
+    let searchQuery = "";
+    let cart = {}; // { productId: quantity }
+
+    const formatBRL = (value) =>
+      value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    const parseUnit = (unitStr) => {
+      const lower = unitStr.toLowerCase();
+      if (lower.endsWith("ml")) return { type: "ml", val: parseFloat(lower.replace("ml", "")) };
+      if (lower.endsWith("l")) return { type: "ml", val: parseFloat(lower.replace("l", "")) * 1000 };
+      if (lower.endsWith("g")) return { type: "g", val: parseFloat(lower.replace("g", "")) };
+      return { type: "g", val: 0 };
+    };
+
+    const formatMeasure = (grams, ml) => {
+      const parts = [];
+      if (grams > 0) {
+        parts.push(grams >= 1000 ? `${(grams / 1000).toFixed(2).replace(".", ",")}kg` : `${grams}g`);
+      }
+      if (ml > 0) {
+        parts.push(ml >= 1000 ? `${(ml / 1000).toFixed(2).replace(".", ",")}L` : `${ml}ml`);
+      }
+      return parts.length ? parts.join(" + ") : "0g";
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("categoryButtons");
+      container.innerHTML = "";
+      CATEGORIES.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.className = "cat-btn" + (activeCategory === cat ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          renderCategories();
+          renderProducts();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function updateQty(productId, delta) {
+      const current = cart[productId] || 0;
+      const next = current + delta;
+      if (next <= 0) {
+        delete cart[productId];
+      } else {
+        cart[productId] = next;
+      }
+      renderProducts();
+      renderCart();
+    }
+
+    function removeItem(productId) {
+      delete cart[productId];
+      renderProducts();
+      renderCart();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      const info = document.getElementById("resultsInfo");
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = PRODUCTS.filter((p) => {
+        const matchCat = activeCategory === "Todos" || p.category === activeCategory;
+        const matchSearch =
+          p.name.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q) ||
+          p.unit.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      info.textContent = `Mostrando ${filtered.length} de ${PRODUCTS.length} produtos`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p style="color:#6e5a4a;grid-column:1/-1;text-align:center;padding:2rem;">Nenhum produto encontrado para "${searchQuery}".</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((p) => {
+          const qty = cart[p.id] || 0;
+          return `
+            <article class="product-card">
+              <div>
+                <div class="product-cat">${p.category}</div>
+                <h3 class="product-name">${p.name}</h3>
+                <div class="product-meta">
+                  <span class="product-price">${formatBRL(p.price)}</span>
+                  <span class="product-unit">${p.unit}</span>
+                </div>
+              </div>
+              <div class="card-actions">
+                ${
+                  qty === 0
+                    ? `<button class="btn-add" onclick="updateQty(${p.id}, 1)">+ Adicionar</button>`
+                    : `<div class="qty-control">
+                        <button class="qty-btn" onclick="updateQty(${p.id}, -1)" aria-label="Diminuir">-</button>
+                        <span class="qty-value">${qty}</span>
+                        <button class="qty-btn" onclick="updateQty(${p.id}, 1)" aria-label="Aumentar">+</button>
+                      </div>`
+                }
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cartItems");
+      const entries = Object.entries(cart);
+
+      let totalQty = 0;
+      let totalValue = 0;
+      let totalGrams = 0;
+      let totalMl = 0;
+
+      if (entries.length === 0) {
+        container.innerHTML = `
+          <div class="cart-empty">
+            Seu carrinho está vazio.<br />
+            Escolha os produtos ao lado para calcular seu pedido.
+          </div>`;
+      } else {
+        container.innerHTML = entries
+          .map(([id, qty]) => {
+            const p = PRODUCTS.find((item) => item.id === Number(id));
+            if (!p) return "";
+            const subtotal = p.price * qty;
+            totalQty += qty;
+            totalValue += subtotal;
+
+            const u = parseUnit(p.unit);
+            if (u.type === "g") totalGrams += u.val * qty;
+            if (u.type === "ml") totalMl += u.val * qty;
+
+            return `
+              <div class="cart-item">
+                <div class="cart-item-top">
+                  <div>
+                    <div class="cart-item-title">${p.name} (${p.unit})</div>
+                    <div class="cart-item-sub">${qty}x ${formatBRL(p.price)}</div>
+                  </div>
+                  <div class="cart-item-subtotal">${formatBRL(subtotal)}</div>
+                </div>
+                <div class="cart-item-actions">
+                  <div class="mini-qty">
+                    <button onclick="updateQty(${p.id}, -1)">-</button>
+                    <span>${qty}</span>
+                    <button onclick="updateQty(${p.id}, 1)">+</button>
+                  </div>
+                  <button class="btn-remove" onclick="removeItem(${p.id})">Remover</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      document.getElementById("cartCountBadge").textContent = `(${totalQty})`;
+      document.getElementById("summaryQty").textContent = `${totalQty} un.`;
+      document.getElementById("summaryMeasure").textContent = formatMeasure(totalGrams, totalMl);
+      document.getElementById("summaryTotal").textContent = formatBRL(totalValue);
+
+      document.getElementById("mobileCountText").textContent = `${totalQty} ${totalQty === 1 ? "item" : "itens"} no carrinho`;
+      document.getElementById("mobileTotalText").textContent = formatBRL(totalValue);
+
+      const isDisabled = totalQty === 0;
+      document.getElementById("sendOrderBtn").disabled = isDisabled;
+      document.getElementById("downloadPdfBtn").disabled = isDisabled;
+    }
+
+    function getOrderData() {
+      const entries = Object.entries(cart);
+      let totalValue = 0;
+      let totalQty = 0;
+      let totalGrams = 0;
+      let totalMl = 0;
+      const items = [];
+
+      entries.forEach(([id, qty]) => {
+        const p = PRODUCTS.find((item) => item.id === Number(id));
+        if (!p) return;
+        const subtotal = p.price * qty;
+        totalValue += subtotal;
+        totalQty += qty;
+        const u = parseUnit(p.unit);
+        if (u.type === "g") totalGrams += u.val * qty;
+        if (u.type === "ml") totalMl += u.val * qty;
+        items.push({ ...p, qty, subtotal });
+      });
+
+      const customer = document.getElementById("customerName").value.trim();
+      return {
+        items,
+        totalQty,
+        totalValue,
+        measureStr: formatMeasure(totalGrams, totalMl),
+        customer,
+        dateStr: new Date().toLocaleString("pt-BR")
+      };
+    }
+
+    function buildPDF(data) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+
+      // Header
+      doc.setFillColor(31, 20, 13);
+      doc.rect(0, 0, 210, 32, "F");
+      doc.setTextColor(231, 188, 106);
+      doc.setFontSize(20);
+      doc.setFont("helvetica", "bold");
+      doc.text("EMPÓRIO DO GRÃO", 14, 15);
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(232, 220, 200);
+      doc.text("Temperos & Afins — Pedido de Compra", 14, 23);
+      doc.text("WhatsApp: +55 98 98156-2824", 196, 15, { align: "right" });
+      doc.text(data.dateStr, 196, 23, { align: "right" });
+
+      let y = 42;
+      doc.setTextColor(44, 30, 20);
+      if (data.customer) {
+        doc.setFontSize(11);
+        doc.setFont("helvetica", "bold");
+        doc.text(`Cliente: ${data.customer}`, 14, y);
+        y += 8;
+      }
+
+      // Table Header
+      doc.setFillColor(242, 233, 216);
+      doc.rect(14, y, 182, 8, "F");
+      doc.setFontSize(9.5);
+      doc.setFont("helvetica", "bold");
+      doc.text("Produto", 17, y + 5.5);
+      doc.text("Unid.", 108, y + 5.5);
+      doc.text("Qtd", 132, y + 5.5);
+      doc.text("Unitário", 150, y + 5.5);
+      doc.text("Subtotal", 193, y + 5.5, { align: "right" });
+      y += 12;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+
+      data.items.forEach((item) => {
+        if (y > 268) {
+          doc.addPage();
+          y = 20;
+        }
+        doc.text(item.name, 17, y);
+        doc.text(item.unit, 108, y);
+        doc.text(String(item.qty), 135, y, { align: "center" });
+        doc.text(formatBRL(item.price), 150, y);
+        doc.text(formatBRL(item.subtotal), 193, y, { align: "right" });
+
+        doc.setDrawColor(229, 216, 192);
+        doc.line(14, y + 2.5, 196, y + 2.5);
+        y += 8;
+      });
+
+      y += 4;
+      doc.setFillColor(248, 243, 232);
+      doc.rect(110, y, 86, 24, "F");
+      doc.setDrawColor(212, 155, 56);
+      doc.rect(110, y, 86, 24, "S");
+
+      doc.setFontSize(9.5);
+      doc.setTextColor(110, 90, 74);
+      doc.text("Itens selecionados:", 114, y + 7);
+      doc.text(`${data.totalQty} un.`, 192, y + 7, { align: "right" });
+      doc.text("Peso / Volume total:", 114, y + 13);
+      doc.text(data.measureStr, 192, y + 13, { align: "right" });
+
+      doc.setFontSize(12);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(31, 20, 13);
+      doc.text("TOTAL:", 114, y + 20.5);
+      doc.text(formatBRL(data.totalValue), 192, y + 20.5, { align: "right" });
+
+      const stamp = new Date().toISOString().slice(0, 10);
+      const filename = `pedido-emporio-do-grao-${stamp}.pdf`;
+      return { doc, filename };
+    }
+
+    function generatePdfOnly() {
+      const data = getOrderData();
+      if (data.items.length === 0) return;
+      const { doc, filename } = buildPDF(data);
+      doc.save(filename);
+      showToast("PDF do pedido baixado!");
+    }
+
+    function generateAndSendWhatsApp() {
+      const data = getOrderData();
+      if (data.items.length === 0) return;
+
+      const { doc, filename } = buildPDF(data);
+
+      // Build WhatsApp message text
+      const lines = [
+        "*PEDIDO - EMPÓRIO DO GRÃO*",
+        data.customer ? `Cliente: ${data.customer}` : null,
+        "",
+        ...data.items.map(
+          (item) => `• ${item.qty}x ${item.name} (${item.unit}) — ${formatBRL(item.subtotal)}`
+        ),
+        "",
+        `*Peso/Volume total:* ${data.measureStr}`,
+        `*TOTAL:* ${formatBRL(data.totalValue)}`,
+        "",
+        "_(Estou anexando o PDF do pedido logo abaixo)_"
+      ].filter((line) => line !== null);
+
+      const message = lines.join("\n");
+      const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+      // Try Web Share API with PDF file (works great on mobile)
+      const pdfBlob = doc.output("blob");
+      const pdfFile = new File([pdfBlob], filename, { type: "application/pdf" });
+
+      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        navigator
+          .share({
+            files: [pdfFile],
+            title: "Pedido - Empório do Grão",
+            text: message
+          })
+          .catch(() => {
+            doc.save(filename);
+            window.open(waUrl, "_blank");
+            showToast("PDF baixado! Anexe-o no WhatsApp que acabou de abrir.");
+          });
+      } else {
+        // Desktop / browsers without file sharing: download PDF + open WhatsApp chat
+        doc.save(filename);
+        window.open(waUrl, "_blank");
+        showToast("PDF baixado! Anexe-o no WhatsApp da loja.");
+      }
+    }
+
+    // Event listeners
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    document.getElementById("clearCartBtn").addEventListener("click", () => {
+      cart = {};
+      renderProducts();
+      renderCart();
+    });
+
+    document.getElementById("sendOrderBtn").addEventListener("click", generateAndSendWhatsApp);
+    document.getElementById("downloadPdfBtn").addEventListener("click", generatePdfOnly);
+
+    const cartPanel = document.getElementById("cartPanel");
+    document.getElementById("openMobileCartBtn").addEventListener("click", () => {
+      cartPanel.classList.add("open");
+    });
+    document.getElementById("closeMobileCartBtn").addEventListener("click", () => {
+      cartPanel.classList.remove("open");
+    });
+
+    // Init
+    renderCategories();
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
